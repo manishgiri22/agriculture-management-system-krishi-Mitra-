@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ farm.name }} - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h1 class="text-3xl font-bold text-primary-green">{{ farm.name }}</h1>
+                <p class="text-gray-600 mt-2">📍 {{ farm.location }}</p>
+            </div>
+            <div class="flex space-x-2">
+                <a href="{% url 'farm_management:farm_update' pk=farm.pk %}" class="bg-light-green text-white px-4 py-2 rounded-lg hover:bg-green-500 transition">
+                    Edit
+                </a>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <p class="text-gray-600">Area</p>
+                <p class="font-medium">{{ farm.area }} acres</p>
+            </div>
+            <div>
+                <p class="text-gray-600">Soil Type</p>
+                <p class="font-medium">{{ farm.get_soil_type_display }}</p>
+            </div>
+        </div>
+        
+        {% if farm.description %}
+        <div class="mt-4">
+            <p class="text-gray-600">Description</p>
+            <p class="mt-1">{{ farm.description }}</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <h2 class="text-2xl font-bold text-primary-green mb-4">Crops</h2>
+        {% if crops %}
+        <div class="space-y-3">
+            {% for crop in crops %}
+            <div class="border-b pb-3">
+                <a href="{% url 'crop_management:crop_detail' pk=crop.pk %}" class="font-medium text-primary-green hover:text-green-700">
+                    {{ crop.name }}
+                </a>
+                <p class="text-sm text-gray-600">{{ crop.get_status_display }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500">No crops yet. <a href="{% url 'crop_management:crop_create' %}" class="text-primary-green hover:text-green-700">Add a crop</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

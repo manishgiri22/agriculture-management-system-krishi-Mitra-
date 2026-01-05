@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-3xl font-bold text-primary-green">Admin Dashboard</h1>
+    
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <p class="text-gray-600 text-sm">Total Farmers</p>
+            <p class="text-3xl font-bold text-primary-green">{{ total_farmers }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <p class="text-gray-600 text-sm">Total Buyers</p>
+            <p class="text-3xl font-bold text-light-green">{{ total_buyers }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <p class="text-gray-600 text-sm">Total Farms</p>
+            <p class="text-3xl font-bold text-sky-blue">{{ total_farms }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <p class="text-gray-600 text-sm">Total Orders</p>
+            <p class="text-3xl font-bold text-earth-brown">{{ total_orders }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

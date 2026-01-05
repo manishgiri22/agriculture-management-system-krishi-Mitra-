@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg">
+    <h2 class="text-3xl font-bold text-primary-green mb-6">My Profile</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                {{ form.first_name }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                {{ form.last_name }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                {{ form.email }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                {{ form.phone }}
+            </div>
+        </div>
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+            {{ form.address }}
+        </div>
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Profile Picture</label>
+            {{ form.profile_picture }}
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile" class="mt-2 w-24 h-24 rounded-full object-cover">
+            {% endif %}
+        </div>
+        <div class="mt-6">
+            <button type="submit" class="bg-primary-green text-white py-2 px-6 rounded-lg hover:bg-green-700 transition">
+                Update Profile
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

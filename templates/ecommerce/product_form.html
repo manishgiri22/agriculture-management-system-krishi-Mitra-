@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-3xl font-bold text-primary-green">{{ title }}</h2>
+            <a href="{% url 'ecommerce:farmer_products' %}" class="text-gray-600 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </a>
+        </div>
+        
+        {% if warnings %}
+        <div class="mb-6 space-y-2">
+            {% for warning in warnings %}
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+                <p class="text-yellow-700">{{ warning }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Crop Selection -->
+                <div>
+                    <label for="{{ form.crop.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Crop <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.crop }}
+                    {% if form.crop.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.crop.errors }}</p>
+                    {% endif %}
+                    {% if not has_crops %}
+                        <p class="text-sm text-gray-500 mt-1">No crops available. <a href="{% url 'crop_management:crop_create' %}" class="text-primary-green hover:underline">Create a crop first</a></p>
+                    {% endif %}
+                </div>
+                
+                <!-- Category Selection -->
+                <div>
+                    <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Category
+                    </label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.category.errors }}</p>
+                    {% endif %}
+                    {% if not has_categories %}
+                        <p class="text-sm text-gray-500 mt-1">No categories available. Create categories in admin panel.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Product Name -->
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Product Name <span class="text-red-500">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.name.errors }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Description -->
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Description <span class="text-red-500">*</span>
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.description.errors }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Price -->
+                <div>
+                    <label for="{{ form.price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Price (₹) <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.price }}
+                    {% if form.price.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.price.errors }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Quantity -->
+                <div>
+                    <label for="{{ form.quantity.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Quantity <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.quantity }}
+                    {% if form.quantity.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.quantity.errors }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Unit -->
+                <div>
+                    <label for="{{ form.unit.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Unit <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.unit }}
+                    {% if form.unit.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.unit.errors }}</p>
+                    {% endif %}
+                    <p class="text-xs text-gray-500 mt-1">e.g., kg, g, piece, bundle</p>
+                </div>
+            </div>
+            
+            <!-- Image Upload -->
+            <div>
+                <label for="{{ form.image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Product Image
+                </label>
+                {{ form.image }}
+                {% if form.image.errors %}
+                    <p class="text-red-600 text-sm mt-1">{{ form.image.errors }}</p>
+                {% endif %}
+                <p class="text-xs text-gray-500 mt-1">Recommended: 800x600px or larger</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Status -->
+                <div>
+                    <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Status <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                        <p class="text-red-600 text-sm mt-1">{{ form.status.errors }}</p>
+                    {% endif %}
+                    <p class="text-xs text-gray-500 mt-1">
+                        <span class="font-semibold text-primary-green">✓ Products are automatically published when created</span> - they will be visible to buyers immediately
+                    </p>
+                </div>
+                
+                <!-- Featured -->
+                <div class="flex items-center pt-8">
+                    <label class="flex items-center cursor-pointer">
+                        {{ form.is_featured }}
+                        <span class="ml-3 text-sm font-medium text-gray-700">Mark as Featured Product</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4 pt-4 border-t">
+                <button type="submit" class="flex-1 bg-primary-green text-white px-6 py-3 rounded-lg hover:bg-green-700 transition font-medium">
+                    <span class="flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Save Product
+                    </span>
+                </button>
+                <a href="{% url 'ecommerce:farmer_products' %}" class="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-medium">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

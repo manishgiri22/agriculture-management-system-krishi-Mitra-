@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Expense Summary - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-3xl font-bold text-primary-green">Expense Summary</h1>
+    
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <h2 class="text-xl font-bold text-primary-green mb-4">Current Month Total</h2>
+        <p class="text-3xl font-bold text-primary-green">₹{{ current_month_total|floatformat:2 }}</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h2 class="text-xl font-bold text-primary-green mb-4">Monthly Totals</h2>
+            <div class="space-y-2">
+                {% for month in monthly_totals %}
+                <div class="flex justify-between border-b pb-2">
+                    <span>{{ month.date__year }}-{{ month.date__month|stringformat:"02d" }}</span>
+                    <span class="font-medium">₹{{ month.total|floatformat:2 }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No expenses recorded</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h2 class="text-xl font-bold text-primary-green mb-4">Category Totals</h2>
+            <div class="space-y-2">
+                {% for category in category_totals %}
+                <div class="flex justify-between border-b pb-2">
+                    <span>{{ category.category|title }}</span>
+                    <span class="font-medium">₹{{ category.total|floatformat:2 }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No expenses recorded</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

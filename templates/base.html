@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Krishi Mitra - Agriculture Management System{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-green': '#2F7D32',
+                        'light-green': '#81C784',
+                        'earth-brown': '#6D4C41',
+                        'sky-blue': '#4FC3F7',
+                    }
+                }
+            }
+        }
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-primary-green text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'dashboard:index' %}" class="text-xl font-bold">🌾 Krishi Mitra</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:index' %}" class="hover:text-light-green transition">Dashboard</a>
+                        {% if user.is_farmer %}
+                            <a href="{% url 'farm_management:farm_list' %}" class="hover:text-light-green transition">Farms</a>
+                            <a href="{% url 'crop_management:crop_list' %}" class="hover:text-light-green transition">Crops</a>
+                            <a href="{% url 'expense_management:expense_list' %}" class="hover:text-light-green transition">Expenses</a>
+                            <a href="{% url 'sales_management:sale_list' %}" class="hover:text-light-green transition">Sales</a>
+                            <a href="{% url 'ecommerce:farmer_products' %}" class="hover:text-light-green transition">Products</a>
+                        {% elif user.is_buyer %}
+                            <a href="{% url 'ecommerce:product_list' %}" class="hover:text-light-green transition">Shop</a>
+                            <a href="{% url 'ecommerce:cart' %}" class="hover:text-light-green transition relative">
+                                Cart
+                                {% if cart_count > 0 %}
+                                <span class="absolute -top-2 -right-2 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">{{ cart_count }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'ecommerce:order_list' %}" class="hover:text-light-green transition">Orders</a>
+                        {% endif %}
+                        <a href="{% url 'accounts:profile' %}" class="hover:text-light-green transition">{{ user.username }}</a>
+                        <a href="{% url 'accounts:logout' %}" class="bg-light-green px-4 py-2 rounded-lg hover:bg-green-400 transition">Logout</a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="hover:text-light-green transition">Login</a>
+                        <a href="{% url 'accounts:register_choice' %}" class="bg-light-green px-4 py-2 rounded-lg hover:bg-green-400 transition">Sign Up</a>
+                    {% endif %}
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-primary-green pb-4">
+            <div class="px-4 space-y-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:index' %}" class="block py-2 hover:text-light-green transition">Dashboard</a>
+                    {% if user.is_farmer %}
+                        <a href="{% url 'farm_management:farm_list' %}" class="block py-2 hover:text-light-green transition">Farms</a>
+                        <a href="{% url 'crop_management:crop_list' %}" class="block py-2 hover:text-light-green transition">Crops</a>
+                        <a href="{% url 'expense_management:expense_list' %}" class="block py-2 hover:text-light-green transition">Expenses</a>
+                        <a href="{% url 'sales_management:sale_list' %}" class="block py-2 hover:text-light-green transition">Sales</a>
+                        <a href="{% url 'ecommerce:farmer_products' %}" class="block py-2 hover:text-light-green transition">Products</a>
+                    {% elif user.is_buyer %}
+                        <a href="{% url 'ecommerce:product_list' %}" class="block py-2 hover:text-light-green transition">Shop</a>
+                        <a href="{% url 'ecommerce:cart' %}" class="block py-2 hover:text-light-green transition relative">
+                            Cart
+                            {% if cart_count > 0 %}
+                            <span class="ml-2 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-full px-2 py-0.5">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'ecommerce:order_list' %}" class="block py-2 hover:text-light-green transition">Orders</a>
+                    {% endif %}
+                    <a href="{% url 'accounts:profile' %}" class="block py-2 hover:text-light-green transition">{{ user.username }}</a>
+                    <a href="{% url 'accounts:logout' %}" class="block py-2 hover:text-light-green transition">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="block py-2 hover:text-light-green transition">Login</a>
+                    <a href="{% url 'accounts:register_choice' %}" class="block py-2 hover:text-light-green transition">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% elif message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-earth-brown text-white mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2024 Krishi Mitra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

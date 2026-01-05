@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-3xl font-bold text-primary-green">Farmer Dashboard</h1>
+    
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-primary-green">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Total Farms</p>
+                    <p class="text-3xl font-bold text-primary-green">{{ total_farms }}</p>
+                </div>
+                <div class="text-4xl">🏡</div>
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-light-green">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Active Crops</p>
+                    <p class="text-3xl font-bold text-light-green">{{ active_crops }}</p>
+                </div>
+                <div class="text-4xl">🌱</div>
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-sky-blue">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Monthly Expenses</p>
+                    <p class="text-3xl font-bold text-sky-blue">₹{{ monthly_expenses|floatformat:2 }}</p>
+                </div>
+                <div class="text-4xl">💰</div>
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-earth-brown">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Monthly Sales</p>
+                    <p class="text-3xl font-bold text-earth-brown">₹{{ monthly_sales|floatformat:2 }}</p>
+                </div>
+                <div class="text-4xl">📊</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Net Profit Card -->
+    <div class="bg-gradient-to-r from-primary-green to-light-green p-6 rounded-2xl shadow-lg text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-lg">Net Profit (This Month)</p>
+                <p class="text-4xl font-bold">₹{{ net_profit|floatformat:2 }}</p>
+            </div>
+            <div class="text-5xl">💵</div>
+        </div>
+    </div>
+    
+    <!-- Alerts -->
+    {% if alerts %}
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg">
+        <h3 class="font-bold text-yellow-800 mb-2">⚠️ Alerts</h3>
+        <ul class="space-y-1">
+            {% for alert in alerts %}
+            <li class="text-yellow-700">{{ alert.message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <!-- E-commerce Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-primary-green">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Published Products</p>
+                    <p class="text-3xl font-bold text-primary-green">{{ published_products }}</p>
+                </div>
+                <div class="text-4xl">🛍️</div>
+            </div>
+            <a href="{% url 'ecommerce:farmer_products' %}" class="text-sm text-primary-green hover:underline mt-2 inline-block">Manage Products →</a>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Pending Orders</p>
+                    <p class="text-3xl font-bold text-yellow-600">{{ pending_orders }}</p>
+                </div>
+                <div class="text-4xl">📦</div>
+            </div>
+            <a href="{% url 'ecommerce:order_list' %}" class="text-sm text-primary-green hover:underline mt-2 inline-block">View Orders →</a>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-sky-blue">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Total Products</p>
+                    <p class="text-3xl font-bold text-sky-blue">{{ total_products }}</p>
+                </div>
+                <div class="text-4xl">📋</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <a href="{% url 'farm_management:farm_create' %}" class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition text-center">
+            <div class="text-3xl mb-2">➕</div>
+            <p class="font-medium text-primary-green">Add Farm</p>
+        </a>
+        <a href="{% url 'crop_management:crop_create' %}" class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition text-center">
+            <div class="text-3xl mb-2">🌾</div>
+            <p class="font-medium text-primary-green">Add Crop</p>
+        </a>
+        <a href="{% url 'ecommerce:product_create' %}" class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition text-center">
+            <div class="text-3xl mb-2">🛒</div>
+            <p class="font-medium text-primary-green">Add Product</p>
+        </a>
+        <a href="{% url 'expense_management:expense_create' %}" class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition text-center">
+            <div class="text-3xl mb-2">💸</div>
+            <p class="font-medium text-primary-green">Record Expense</p>
+        </a>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="text-xl font-bold text-primary-green mb-4">Recent Crops</h3>
+            <div class="space-y-3">
+                {% for crop in recent_crops %}
+                <div class="border-b pb-3">
+                    <p class="font-medium">{{ crop.name }}</p>
+                    <p class="text-sm text-gray-600">{{ crop.farm.name }} - {{ crop.get_status_display }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No crops yet</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="text-xl font-bold text-primary-green mb-4">Recent Sales</h3>
+            <div class="space-y-3">
+                {% for sale in recent_sales %}
+                <div class="border-b pb-3">
+                    <p class="font-medium">{{ sale.product_name }}</p>
+                    <p class="text-sm text-gray-600">₹{{ sale.amount }} - {{ sale.buyer_name }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No sales yet</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="text-xl font-bold text-primary-green mb-4">Recent Orders</h3>
+            <div class="space-y-3">
+                {% for order in recent_orders %}
+                <div class="border-b pb-3">
+                    <p class="font-medium">Order #{{ order.order_number }}</p>
+                    <p class="text-sm text-gray-600">₹{{ order.total_amount }} - {{ order.get_status_display }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No orders yet</p>
+                {% endfor %}
+                <a href="{% url 'ecommerce:order_list' %}" class="text-primary-green hover:underline text-sm font-medium mt-2 inline-block">View All Orders →</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

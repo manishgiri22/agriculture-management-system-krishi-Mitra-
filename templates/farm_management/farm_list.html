@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}My Farms - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-primary-green">My Farms</h1>
+        <a href="{% url 'farm_management:farm_create' %}" class="bg-primary-green text-white px-6 py-2 rounded-lg hover:bg-green-700 transition">
+            + Add Farm
+        </a>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for farm in farms %}
+        <div class="bg-white p-6 rounded-2xl shadow-md hover:shadow-lg transition">
+            <h3 class="text-xl font-bold text-primary-green mb-2">{{ farm.name }}</h3>
+            <p class="text-gray-600 mb-2">📍 {{ farm.location }}</p>
+            <p class="text-gray-600 mb-2">📏 {{ farm.area }} acres</p>
+            <p class="text-gray-600 mb-4">🌱 {{ farm.get_soil_type_display }}</p>
+            <div class="flex space-x-2">
+                <a href="{% url 'farm_management:farm_detail' pk=farm.pk %}" class="flex-1 bg-primary-green text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-center">
+                    View
+                </a>
+                <a href="{% url 'farm_management:farm_update' pk=farm.pk %}" class="flex-1 bg-light-green text-white px-4 py-2 rounded-lg hover:bg-green-500 transition text-center">
+                    Edit
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+            <p class="text-gray-500 text-lg">No farms yet. Create your first farm!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

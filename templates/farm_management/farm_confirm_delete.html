@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Farm - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-lg">
+    <h2 class="text-2xl font-bold text-red-600 mb-4">Delete Farm</h2>
+    <p class="mb-6">Are you sure you want to delete "{{ farm.name }}"? This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="flex space-x-4">
+            <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition">
+                Delete
+            </button>
+            <a href="{% url 'farm_management:farm_detail' pk=farm.pk %}" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-3xl font-bold text-primary-green">Buyer Dashboard</h1>
+    
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-primary-green">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Total Orders</p>
+                    <p class="text-3xl font-bold text-primary-green">{{ total_orders }}</p>
+                </div>
+                <div class="text-4xl">📦</div>
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-light-green">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Pending Orders</p>
+                    <p class="text-3xl font-bold text-light-green">{{ pending_orders }}</p>
+                </div>
+                <div class="text-4xl">⏳</div>
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md border-l-4 border-sky-blue">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm">Cart Items</p>
+                    <p class="text-3xl font-bold text-sky-blue">{{ cart_items }}</p>
+                </div>
+                <div class="text-4xl">🛒</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="{% url 'ecommerce:product_list' %}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition text-center">
+            <div class="text-4xl mb-2">🛍️</div>
+            <p class="font-medium text-primary-green text-lg">Browse Products</p>
+        </a>
+        <a href="{% url 'ecommerce:cart' %}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition text-center">
+            <div class="text-4xl mb-2">🛒</div>
+            <p class="font-medium text-primary-green text-lg">View Cart</p>
+        </a>
+    </div>
+    
+    <!-- Featured Products -->
+    {% if featured_products %}
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-primary-green">⭐ Featured Products</h3>
+            <a href="{% url 'ecommerce:product_list' %}" class="text-primary-green hover:text-green-700 text-sm font-medium">View All →</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for product in featured_products %}
+            <div class="bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-32 object-cover rounded-lg mb-2">
+                {% else %}
+                <div class="w-full h-32 bg-gray-200 rounded-lg flex items-center justify-center mb-2">
+                    <span class="text-3xl">🌾</span>
+                </div>
+                {% endif %}
+                <h4 class="font-bold text-sm text-primary-green mb-1">{{ product.name|truncatewords:4 }}</h4>
+                <p class="text-lg font-bold text-primary-green mb-2">₹{{ product.price }}/{{ product.unit }}</p>
+                <a href="{% url 'ecommerce:product_detail' slug=product.slug %}" class="block w-full bg-primary-green text-white text-center px-3 py-1 rounded-lg hover:bg-green-700 transition text-sm">
+                    View Details
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- All Published Products -->
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-primary-green">Available Products</h3>
+            <a href="{% url 'ecommerce:product_list' %}" class="text-primary-green hover:text-green-700 text-sm font-medium">View All →</a>
+        </div>
+        {% if published_products %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for product in published_products %}
+            <div class="bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-32 object-cover rounded-lg mb-2">
+                {% else %}
+                <div class="w-full h-32 bg-gray-200 rounded-lg flex items-center justify-center mb-2">
+                    <span class="text-3xl">🌾</span>
+                </div>
+                {% endif %}
+                <h4 class="font-bold text-sm text-primary-green mb-1">{{ product.name|truncatewords:4 }}</h4>
+                <p class="text-xs text-gray-600 mb-1">{{ product.description|truncatewords:8 }}</p>
+                {% if product.category %}
+                <p class="text-xs text-gray-500 mb-2">Category: {{ product.category.name }}</p>
+                {% endif %}
+                <p class="text-lg font-bold text-primary-green mb-2">₹{{ product.price }}/{{ product.unit }}</p>
+                <p class="text-xs text-gray-600 mb-2">Available: {{ product.quantity }} {{ product.unit }}</p>
+                <div class="flex space-x-2">
+                    <a href="{% url 'ecommerce:product_detail' slug=product.slug %}" class="flex-1 bg-primary-green text-white text-center px-3 py-1 rounded-lg hover:bg-green-700 transition text-sm">
+                        View
+                    </a>
+                    {% if product.is_available %}
+                    <form method="post" action="{% url 'ecommerce:add_to_cart' pk=product.pk %}" class="flex-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="w-full bg-light-green text-white px-3 py-1 rounded-lg hover:bg-green-500 transition text-sm">
+                            Add to Cart
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">No products available yet. Check back soon!</p>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <h3 class="text-xl font-bold text-primary-green mb-4">Recent Orders</h3>
+        <div class="space-y-3">
+            {% for order in recent_orders %}
+            <div class="border-b pb-3">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="font-medium">Order #{{ order.order_number }}</p>
+                        <p class="text-sm text-gray-600">{{ order.get_status_display }} - ₹{{ order.total_amount }}</p>
+                    </div>
+                    <a href="{% url 'ecommerce:order_detail' pk=order.pk %}" class="text-primary-green hover:text-green-700">View</a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No orders yet</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

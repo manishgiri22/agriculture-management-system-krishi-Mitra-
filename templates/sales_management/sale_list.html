@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-primary-green">Sales</h1>
+        <a href="{% url 'sales_management:sale_create' %}" class="bg-primary-green text-white px-6 py-2 rounded-lg hover:bg-green-700 transition">
+            + Add Sale
+        </a>
+    </div>
+    
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-gray-600 text-sm">Total Sales</p>
+                <p class="text-2xl font-bold text-primary-green">₹{{ total|floatformat:2 }}</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-gray-600 text-sm">Paid Amount</p>
+                <p class="text-2xl font-bold text-green-600">₹{{ paid_total|floatformat:2 }}</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-gray-600 text-sm">Pending</p>
+                <p class="text-2xl font-bold text-red-600">₹{{ pending_total|floatformat:2 }}</p>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-primary-green text-white">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Product</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Buyer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Payment</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for sale in sales %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-600">{{ sale.sale_date }}</td>
+                        <td class="px-6 py-4">{{ sale.product_name }}</td>
+                        <td class="px-6 py-4">{{ sale.buyer_name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap font-medium">₹{{ sale.amount }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs rounded-full {% if sale.payment_status == 'paid' %}bg-green-100 text-green-800{% elif sale.payment_status == 'partial' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ sale.get_payment_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <a href="{% url 'sales_management:sale_update' pk=sale.pk %}" class="text-primary-green hover:text-green-700">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">No sales recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

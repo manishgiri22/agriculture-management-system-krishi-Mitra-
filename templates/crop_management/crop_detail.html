@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ crop.name }} - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white p-6 rounded-2xl shadow-md">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h1 class="text-3xl font-bold text-primary-green">{{ crop.name }}</h1>
+                <p class="text-gray-600 mt-2">Farm: {{ crop.farm.name }}</p>
+            </div>
+            <a href="{% url 'crop_management:crop_update' pk=crop.pk %}" class="bg-light-green text-white px-4 py-2 rounded-lg hover:bg-green-500 transition">
+                Edit
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <p class="text-gray-600">Status</p>
+                <p class="font-medium">{{ crop.get_status_display }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600">Area</p>
+                <p class="font-medium">{{ crop.area }} acres</p>
+            </div>
+            <div>
+                <p class="text-gray-600">Planting Date</p>
+                <p class="font-medium">{{ crop.planting_date }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600">Expected Harvest</p>
+                <p class="font-medium">{{ crop.expected_harvest_date }}</p>
+            </div>
+        </div>
+        
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-gray-600 text-sm">Total Expenses</p>
+                <p class="text-2xl font-bold text-red-600">₹{{ total_expenses|floatformat:2 }}</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-gray-600 text-sm">Total Sales</p>
+                <p class="text-2xl font-bold text-green-600">₹{{ total_sales|floatformat:2 }}</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-gray-600 text-sm">Net Profit</p>
+                <p class="text-2xl font-bold text-primary-green">₹{{ profit|floatformat:2 }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h2 class="text-xl font-bold text-primary-green mb-4">Expenses</h2>
+            <div class="space-y-2">
+                {% for expense in expenses %}
+                <div class="border-b pb-2">
+                    <p class="font-medium">{{ expense.description }}</p>
+                    <p class="text-sm text-gray-600">₹{{ expense.amount }} - {{ expense.date }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No expenses recorded</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h2 class="text-xl font-bold text-primary-green mb-4">Sales</h2>
+            <div class="space-y-2">
+                {% for sale in sales %}
+                <div class="border-b pb-2">
+                    <p class="font-medium">{{ sale.product_name }}</p>
+                    <p class="text-sm text-gray-600">₹{{ sale.amount }} - {{ sale.buyer_name }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">No sales recorded</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

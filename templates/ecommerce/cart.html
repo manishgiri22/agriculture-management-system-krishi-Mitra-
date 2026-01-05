@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - Krishi Mitra{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-7xl mx-auto px-4">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Shopping Cart</h1>
+            <p class="text-gray-600">Review your items before checkout</p>
+        </div>
+        
+        {% if cart_items %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2 space-y-4">
+                {% for item in cart_items %}
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <!-- Product Image -->
+                            <a href="{% url 'ecommerce:product_detail' slug=item.product.slug %}" class="flex-shrink-0">
+                                {% if item.product.image %}
+                                <img 
+                                    src="{{ item.product.image.url }}" 
+                                    alt="{{ item.product.name }}" 
+                                    class="w-32 h-32 object-cover rounded-xl shadow-md hover:shadow-lg transition"
+                                >
+                                {% else %}
+                                <div class="w-32 h-32 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center rounded-xl">
+                                    <span class="text-4xl">🌾</span>
+                                </div>
+                                {% endif %}
+                            </a>
+                            
+                            <!-- Product Info -->
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-800 mb-1">
+                                            <a href="{% url 'ecommerce:product_detail' slug=item.product.slug %}" class="hover:text-primary-green transition">
+                                                {{ item.product.name }}
+                                            </a>
+                                        </h3>
+                                        <p class="text-sm text-gray-600 mb-2">{{ item.product.description|truncatewords:15 }}</p>
+                                        <div class="flex items-center gap-4 text-sm text-gray-600">
+                                            <span>Farmer: <span class="font-medium text-primary-green">{{ item.product.farmer.get_full_name|default:item.product.farmer.username }}</span></span>
+                                            {% if item.product.category %}
+                                            <span class="px-2 py-1 bg-sky-blue bg-opacity-10 text-sky-blue rounded-full text-xs">
+                                                {{ item.product.category.name }}
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Remove Button -->
+                                    <form method="post" action="{% url 'ecommerce:remove_from_cart' pk=item.pk %}" class="flex-shrink-0">
+                                        {% csrf_token %}
+                                        <button 
+                                            type="submit" 
+                                            class="text-red-500 hover:text-red-700 transition p-2"
+                                            onclick="return confirm('Remove this item from cart?')"
+                                        >
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                                
+                                <!-- Price and Quantity Controls -->
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mt-4 pt-4 border-t border-gray-100">
+                                    <div>
+                                        <p class="text-sm text-gray-600 mb-1">Price</p>
+                                        <p class="text-xl font-bold text-primary-green">₹{{ item.product.price }} / {{ item.product.unit }}</p>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-4">
+                                        <div>
+                                            <p class="text-sm text-gray-600 mb-2">Quantity</p>
+                                            <form method="post" action="{% url 'ecommerce:update_cart' pk=item.pk %}" id="form-{{ item.pk }}" class="flex items-center gap-2">
+                                                {% csrf_token %}
+                                                <button 
+                                                    type="button" 
+                                                    onclick="updateQuantity({{ item.pk }}, -1)"
+                                                    class="w-10 h-10 bg-gray-100 border-2 border-gray-300 rounded-lg font-bold text-gray-700 hover:bg-gray-200 transition"
+                                                >
+                                                    −
+                                                </button>
+                                                <input 
+                                                    type="number" 
+                                                    name="quantity" 
+                                                    id="qty-{{ item.pk }}"
+                                                    value="{{ item.quantity }}" 
+                                                    min="1" 
+                                                    max="{{ item.product.quantity }}" 
+                                                    onchange="submitQuantity({{ item.pk }})"
+                                                    class="w-20 text-center px-3 py-2 border-2 border-gray-300 rounded-lg font-semibold focus:ring-2 focus:ring-primary-green focus:border-primary-green"
+                                                >
+                                                <button 
+                                                    type="button" 
+                                                    onclick="updateQuantity({{ item.pk }}, 1)"
+                                                    class="w-10 h-10 bg-gray-100 border-2 border-gray-300 rounded-lg font-bold text-gray-700 hover:bg-gray-200 transition"
+                                                >
+                                                    +
+                                                </button>
+                                            </form>
+                                            <p class="text-xs text-gray-500 mt-1 text-center">Max: {{ item.product.quantity }} {{ item.product.unit }}</p>
+                                        </div>
+                                        
+                                        <div class="text-right">
+                                            <p class="text-sm text-gray-600 mb-1">Subtotal</p>
+                                            <p class="text-2xl font-bold text-primary-green">₹{{ item.get_total_price|floatformat:2 }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-md p-6 sticky top-4">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">Order Summary</h2>
+                    
+                    <!-- Items List -->
+                    <div class="space-y-3 mb-6 pb-6 border-b border-gray-200">
+                        {% for item in cart_items %}
+                        <div class="flex justify-between items-start text-sm">
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-800">{{ item.product.name|truncatewords:4 }}</p>
+                                <p class="text-gray-600">{{ item.quantity }} × ₹{{ item.product.price }}</p>
+                            </div>
+                            <p class="font-semibold text-gray-800">₹{{ item.get_total_price|floatformat:2 }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Totals -->
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-sm text-gray-600">
+                            <span>Subtotal</span>
+                            <span>₹{{ total|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-600">
+                            <span>Delivery</span>
+                            <span class="text-primary-green font-medium">Free</span>
+                        </div>
+                        <div class="border-t border-gray-200 pt-3 mt-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-semibold text-gray-800">Total</span>
+                                <span class="text-2xl font-bold text-primary-green">₹{{ total|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Checkout Button -->
+                    <a 
+                        href="{% url 'ecommerce:checkout' %}" 
+                        class="block w-full bg-primary-green text-white px-6 py-4 rounded-xl font-bold text-lg hover:bg-green-700 transition shadow-lg hover:shadow-xl text-center transform hover:scale-105"
+                    >
+                        Proceed to Checkout
+                    </a>
+                    
+                    <!-- Continue Shopping -->
+                    <a 
+                        href="{% url 'ecommerce:product_list' %}" 
+                        class="block w-full mt-3 bg-gray-100 text-gray-700 px-6 py-3 rounded-xl font-medium hover:bg-gray-200 transition text-center"
+                    >
+                        Continue Shopping
+                    </a>
+                    
+                    <!-- Trust Badges -->
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex items-center justify-center gap-6 text-xs text-gray-600">
+                            <div class="text-center">
+                                <div class="text-2xl mb-1">🔒</div>
+                                <p>Secure</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl mb-1">🚚</div>
+                                <p>Fast Delivery</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl mb-1">✅</div>
+                                <p>Verified</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="bg-white rounded-2xl shadow-md p-12 text-center max-w-2xl mx-auto">
+            <div class="text-6xl mb-6">🛒</div>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">Your cart is empty</h2>
+            <p class="text-gray-600 mb-8">Start shopping to add items to your cart!</p>
+            <a 
+                href="{% url 'ecommerce:product_list' %}" 
+                class="inline-block bg-primary-green text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-green-700 transition shadow-lg hover:shadow-xl"
+            >
+                Browse Products
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function updateQuantity(itemId, change) {
+        const input = document.getElementById('qty-' + itemId);
+        const current = parseFloat(input.value);
+        const max = parseFloat(input.getAttribute('max'));
+        const newValue = Math.max(1, Math.min(max, current + change));
+        input.value = newValue;
+        submitQuantity(itemId);
+    }
+    
+    function submitQuantity(itemId) {
+        const form = document.getElementById('form-' + itemId);
+        if (form) {
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}
